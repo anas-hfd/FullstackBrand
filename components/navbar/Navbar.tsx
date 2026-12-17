@@ -7,39 +7,22 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useEffect } from 'react'
 import { useTheme } from 'next-themes'
 import {
-  FlaskConical,
-  Layers,
   Menu,
   X,
   ChevronRight,
-  Sparkles,
-  GitBranch,
-  ShieldCheck,
-  Cpu,
-  Bot,
-  Bell,
 } from 'lucide-react'
-import BrandSwitcher from './BrandSwitcher'
 import ThemeToggle from '@/components/theme/ThemeToggle'
 
 interface NavItem {
   label: string
   href: string
-  icon: React.ElementType
 }
 
-const LAB_NAV_ITEMS: NavItem[] = [
-  { label: 'Research', href: '#research', icon: FlaskConical },
-  { label: 'SaaS Development', href: '#saas-development', icon: Sparkles },
-  { label: 'Architecture', href: '#architecture', icon: GitBranch },
-  { label: 'Sovereignty', href: '#sovereignty', icon: ShieldCheck },
-]
-
-const STUDIO_NAV_ITEMS: NavItem[] = [
-  { label: 'Services', href: '/studio#services', icon: Layers },
-  { label: 'AI Showcase', href: '/studio#ai-showcase', icon: Bot },
-  { label: 'Process', href: '/studio#process', icon: Cpu },
-  { label: 'Contact', href: '/studio#contact', icon: ChevronRight },
+const AGENCY_NAV_ITEMS: NavItem[] = [
+  { label: 'Services', href: '/#services' },
+  { label: 'Solutions', href: '/#solutions' },
+  { label: 'Process', href: '/#process' },
+  { label: 'Contact', href: '/#contact' },
 ]
 
 export default function Navbar() {
@@ -49,10 +32,6 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  const isStudio = pathname?.startsWith('/studio') || pathname?.startsWith('/agency')
-  const brand = isStudio ? 'studio' : 'lab'
-  const isLab = !isStudio
-  const navItems = isLab ? LAB_NAV_ITEMS : STUDIO_NAV_ITEMS
   const isDark = resolvedTheme === 'dark'
 
   useEffect(() => {
@@ -64,57 +43,13 @@ export default function Navbar() {
 
   useEffect(() => {
     setMobileOpen(false)
+  }, [pathname])
 
-    // Dynamic Favicon Switcher: Asset 25-8.png for Lab, Logomark.png for Studio
-    // Versioned so a browser that cached an older/failed favicon must refetch
-    const FAVICON_VERSION = '?v=2'
-    const faviconHref = isLab
-      ? '/logos/Asset 25-8.png' + FAVICON_VERSION
-      : '/logos/Logomark.png' + FAVICON_VERSION
-
-    try {
-      // Find every existing favicon link Next.js (or the browser) put in <head>
-      const existingLinks = Array.from(
-        document.querySelectorAll<HTMLLinkElement>(
-          'link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]'
-        )
-      )
-
-      if (existingLinks.length > 0) {
-        // Update the href IN PLACE. Never clone/replace these nodes: React owns the
-        // metadata <link> elements, and swapping them out behind React's back makes
-        // its next head reconciliation throw, which aborts client-side navigation.
-        existingLinks.forEach(link => {
-          if (link.getAttribute('href') !== faviconHref) {
-            link.setAttribute('href', faviconHref)
-          }
-        })
-      } else {
-        // Fallback: create a new favicon link if none exist in the DOM yet
-        const newLink = document.createElement('link')
-        newLink.id = 'fsb-dynamic-favicon'
-        newLink.rel = 'icon'
-        newLink.type = 'image/png'
-        newLink.href = faviconHref
-        document.head.appendChild(newLink)
-      }
-    } catch {
-      // Ignore DOM exceptions on non-browser environments
-    }
-  }, [pathname, isLab])
-
-  // Logo selection based on route and light/dark theme:
-  // Lab Page: Asset 24-8.png (Light), Asset 28-8.png (Dark)
-  // Studio Page: Horizontal-BlackTXT.png (Light), Horizontal-WhiteTXT.png (Dark)
-  const logoSrc = isLab
-    ? isDark
-      ? '/logos/Asset 28-8.png'
-      : '/logos/Asset 24-8.png'
-    : isDark
+  const logoSrc = isDark
     ? '/logos/Horizontal-WhiteTXT.png'
     : '/logos/Horizontal-BlackTXT.png'
 
-  const actionHref = isLab ? '#updates' : isStudio ? '#contact' : '/studio#contact'
+  const actionHref = pathname === '/' ? '#contact' : '/#contact'
 
   return (
     <>
@@ -129,13 +64,13 @@ export default function Navbar() {
                 : 'bg-white/15 dark:bg-[#1a1a1a]/20 border-zinc-300/40 dark:border-white/10 shadow-zinc-950/5'
             }`}
           >
-            {/* 1. Dynamic Logo */}
+            {/* 1. Agency Logo */}
             <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
               <Link
-                href={isLab ? '/' : '/studio'}
+                href="/"
                 className="flex items-center gap-2 group py-1"
                 id="main-nav-logo"
-                aria-label="FullstackBrand Home"
+                aria-label="FullstackBrand Agency Home"
               >
                 {mounted ? (
                   <div className="relative h-8 sm:h-9 w-36 sm:w-44 transition-transform duration-300 group-hover:scale-105">
@@ -155,7 +90,7 @@ export default function Navbar() {
 
             {/* 2. Desktop Navigation Links (Non-wrapping, exact order) */}
             <div className="hidden lg:flex items-center gap-1 xl:gap-2 flex-shrink-0">
-              {navItems.map((item) => {
+              {AGENCY_NAV_ITEMS.map((item) => {
                 return (
                   <Link
                     key={item.href}
@@ -169,34 +104,16 @@ export default function Navbar() {
               })}
             </div>
 
-            {/* 3. Utility Cluster (Brand Switcher, CTA, Theme Toggle, Mobile Trigger) */}
+            {/* 3. Utility Cluster (CTA, Theme Toggle, Mobile Trigger) */}
             <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-              {/* Brand Switcher */}
-              <div className="hidden sm:block">
-                <BrandSwitcher brand={brand} />
-              </div>
-
-              {/* Action Button: Get Updates (Lab) / Start Project (Studio) */}
+              {/* Action Button */}
               <a
                 href={actionHref}
-                className={`hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-white transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] shadow-md ${
-                  isLab
-                    ? 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:shadow-violet-500/25 hover:shadow-lg'
-                    : 'bg-brand-light dark:bg-brand-dark hover:shadow-brand-light/25 dark:hover:shadow-brand-dark/25 hover:shadow-lg'
-                }`}
+                className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-white transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] shadow-md bg-brand-light dark:bg-brand-dark hover:shadow-brand-light/25 dark:hover:shadow-brand-dark/25 hover:shadow-lg"
                 id="nav-action-button"
               >
-                {isLab ? (
-                  <>
-                    <Bell size={13} />
-                    <span>Get Updates</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Start Project</span>
-                    <ChevronRight size={13} />
-                  </>
-                )}
+                <span>Start Project</span>
+                <ChevronRight size={13} />
               </a>
 
               {/* Theme Toggle */}
@@ -263,25 +180,12 @@ export default function Navbar() {
                   </button>
                 </div>
 
-                {/* Brand Switcher in Mobile Drawer */}
-                <div className="space-y-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-                    Active Brand Context
-                  </span>
-                  <BrandSwitcher
-                    brand={brand}
-                    onSelect={() => setMobileOpen(false)}
-                    className="w-full justify-center"
-                    idSuffix="-mobile"
-                  />
-                </div>
-
                 {/* Section Links */}
                 <div className="space-y-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 block mb-2">
                     Navigation
                   </span>
-                  {navItems.map((item) => {
+                  {AGENCY_NAV_ITEMS.map((item) => {
                     return (
                       <Link
                         key={item.href}
@@ -301,13 +205,9 @@ export default function Navbar() {
                 <a
                   href={actionHref}
                   onClick={() => setMobileOpen(false)}
-                  className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white transition-all shadow-md ${
-                    isLab
-                      ? 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:shadow-violet-500/25'
-                      : 'bg-brand-light dark:bg-brand-dark hover:shadow-brand-light/25 dark:hover:shadow-brand-dark/25'
-                  }`}
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white transition-all shadow-md bg-brand-light dark:bg-brand-dark hover:shadow-brand-light/25 dark:hover:shadow-brand-dark/25"
                 >
-                  {isLab ? <><Bell size={14} /> Get Updates</> : <><ChevronRight size={14} /> Start Project</>}
+                  <ChevronRight size={14} /> Start Project
                 </a>
                 <div className="flex items-center justify-between px-2 pt-1 text-xs text-zinc-500">
                   <span>Theme Mode</span>

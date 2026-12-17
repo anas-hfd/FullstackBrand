@@ -8,8 +8,8 @@ const LeadSchema = z.object({
   email: z.string().email().max(254),
   company: z.string().max(200).optional().default('N/A'),
   services: z.string().max(500),
-  budget: z.string().max(50).optional().default('N/A'),
-  timeline: z.string().max(50).optional().default('N/A'),
+  budget: z.string().max(50).optional(),
+  timeline: z.string().max(50).optional(),
   message: z.string().max(2000).optional().default('N/A'),
 })
 
@@ -73,8 +73,8 @@ export async function POST(req: NextRequest) {
         <p><strong>Email:</strong> <a href="mailto:${esc(validated.email)}" style="color: #00CC60;">${esc(validated.email)}</a></p>
         <p><strong>Company:</strong> ${esc(validated.company)}</p>
         <p><strong>Services:</strong> <span style="color: #00CC60;">${esc(validated.services)}</span></p>
-        <p><strong>Budget Range:</strong> ${esc(validated.budget)}</p>
-        <p><strong>Timeline:</strong> ${esc(validated.timeline)}</p>
+        ${validated.budget ? `<p><strong>Budget Range:</strong> ${esc(validated.budget)}</p>` : ''}
+        ${validated.timeline ? `<p><strong>Timeline:</strong> ${esc(validated.timeline)}</p>` : ''}
         <p><strong>Message / Notes:</strong> ${esc(validated.message)}</p>
         <hr style="border: 0; border-top: 1px solid #333;" />
         <p style="font-size: 12px; color: #666;">Submitted via FullstackBrand website on ${timestamp} UTC</p>

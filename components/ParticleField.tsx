@@ -13,26 +13,27 @@ interface Particle {
 }
 
 interface ParticleFieldProps {
-  color?: 'emerald' | 'violet'
   className?: string
 }
 
-export default function ParticleField({ color = 'emerald', className = '' }: ParticleFieldProps) {
+const RGB_EMERALD = '16, 185, 129'
+
+export default function ParticleField({ className = '' }: ParticleFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const mouseRef = useRef({ x: -9999, y: -9999 })
   const rafRef = useRef<number>(0)
 
-  const isViolet = color === 'violet'
-  const rgbBase = isViolet ? '139, 92, 246' : '16, 185, 129'
-
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const ctx = canvas.getContext('2d')!
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
 
     let width = (canvas.width = canvas.parentElement?.clientWidth || window.innerWidth)
     let height = (canvas.height = canvas.parentElement?.clientHeight || window.innerHeight)
     let particles: Particle[] = []
+    let isVisible = true
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const REPEL_RADIUS = 150
     const REPEL_STRENGTH = 5
@@ -41,8 +42,8 @@ export default function ParticleField({ color = 'emerald', className = '' }: Par
     const initParticles = () => {
       particles = []
       const isMobile = width < 768
-      const maxCount = isMobile ? 28 : 68 // +25% (previously 22 : 54)
-      const count = Math.min(Math.floor((width * height) / 14640), maxCount) // +25% density (previously 18300)
+      const maxCount = isMobile ? 28 : 68
+      const count = Math.min(Math.floor((width * height) / 14640), maxCount)
       for (let i = 0; i < count; i++) {
         const vx = (Math.random() - 0.5) * 0.4
         const vy = (Math.random() - 0.5) * 0.4
@@ -74,14 +75,13 @@ export default function ParticleField({ color = 'emerald', className = '' }: Par
             const boost = proximity < REPEL_RADIUS ? 2.5 : 1
             const alpha = (1 - dist / CONNECT_DIST) * 0.3 * boost
 
-            // Smooth bottom fade to eliminate any hard line between sections
             const avgY = (particles[a].y + particles[b].y) / 2
             const bottomDist = height - avgY
             const bottomFade = bottomDist < 120 ? Math.max(0, bottomDist / 120) : 1
             const effectiveAlpha = Math.min(alpha, 1) * bottomFade
             if (effectiveAlpha <= 0.01) continue
 
-            ctx.strokeStyle = `rgba(${rgbBase}, ${effectiveAlpha})`
+            ctx.strokeStyle = `rgba(${RGB_EMERALD}, ${effectiveAlpha})`
             ctx.lineWidth = proximity < REPEL_RADIUS ? 1.2 : 0.5
             ctx.beginPath()
             ctx.moveTo(particles[a].x, particles[a].y)
@@ -92,46 +92,44 @@ export default function ParticleField({ color = 'emerald', className = '' }: Par
       }
     }
 
-    const animate = () => {
+    const drawFrame = () => {
       ctx.clearRect(0, 0, width, height)
       const mx = mouseRef.current.x
       const my = mouseRef.current.y
 
-      particles.forEach(p => {
-        // Mouse repulsion
-        const dx = p.x - mx
-        const dy = p.y - my
-        const dist = Math.sqrt(dx * dx + dy * dy)
+      particles.forEach((p) => {
+        if (!reducedMotion) {
+          const dx = p.x - mx
+          const dy = p.y - my
+          const dist = Math.sqrt(dx * dx + dy * dy)
 
-        if (dist < REPEL_RADIUS && dist > 0) {
-          const force = (REPEL_RADIUS - dist) / REPEL_RADIUS
-          p.vx += (dx / dist) * force * REPEL_STRENGTH * 0.06
-          p.vy += (dy / dist) * force * REPEL_STRENGTH * 0.06
+          if (dist < REPEL_RADIUS && dist > 0) {
+            const force = (REPEL_RADIUS - dist) / REPEL_RADIUS
+            p.vx += (dx / dist) * force * REPEL_STRENGTH * 0.06
+            p.vy += (dy / dist) * force * REPEL_STRENGTH * 0.06
+          }
+
+          p.vx += (p.baseVx - p.vx) * 0.04
+          p.vy += (p.baseVy - p.vy) * 0.04
+
+          const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy)
+          if (speed > 4) {
+            p.vx = (p.vx / speed) * 4
+            p.vy = (p.vy / speed) * 4
+          }
+
+          p.x += p.vx
+          p.y += p.vy
+
+          if (p.x < 0 || p.x > width) p.vx *= -1
+          if (p.y < 0 || p.y > height) p.vy *= -1
         }
 
-        // Dampen back to base velocity
-        p.vx += (p.baseVx - p.vx) * 0.04
-        p.vy += (p.baseVy - p.vy) * 0.04
-
-        // Speed cap
-        const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy)
-        if (speed > 4) {
-          p.vx = (p.vx / speed) * 4
-          p.vy = (p.vy / speed) * 4
-        }
-
-        p.x += p.vx
-        p.y += p.vy
-
-        if (p.x < 0 || p.x > width) p.vx *= -1
-        if (p.y < 0 || p.y > height) p.vy *= -1
-
-        // Glow based on mouse proximity
-        const nearMouse = dist < REPEL_RADIUS
+        const dist = Math.hypot(p.x - mx, p.y - my)
+        const nearMouse = !reducedMotion && dist < REPEL_RADIUS
         const particleAlpha = nearMouse ? 1 : 0.7
         const glowRadius = nearMouse ? p.size * 2.5 : p.size
 
-        // Smooth bottom fade to eliminate any hard line between sections
         const bottomDist = height - p.y
         const bottomFade = bottomDist < 120 ? Math.max(0, bottomDist / 120) : 1
         const effectiveParticleAlpha = particleAlpha * bottomFade
@@ -139,25 +137,51 @@ export default function ParticleField({ color = 'emerald', className = '' }: Par
 
         if (nearMouse) {
           const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowRadius * 4)
-          grd.addColorStop(0, `rgba(${rgbBase}, ${0.6 * bottomFade})`)
-          grd.addColorStop(1, `rgba(${rgbBase}, 0)`)
+          grd.addColorStop(0, `rgba(${RGB_EMERALD}, ${0.6 * bottomFade})`)
+          grd.addColorStop(1, `rgba(${RGB_EMERALD}, 0)`)
           ctx.fillStyle = grd
           ctx.beginPath()
           ctx.arc(p.x, p.y, glowRadius * 4, 0, Math.PI * 2)
           ctx.fill()
         }
 
-        ctx.fillStyle = `rgba(${rgbBase}, ${effectiveParticleAlpha})`
+        ctx.fillStyle = `rgba(${RGB_EMERALD}, ${effectiveParticleAlpha})`
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
         ctx.fill()
       })
 
       connect()
-      rafRef.current = requestAnimationFrame(animate)
+    }
+
+    const tick = () => {
+      if (!isVisible || document.hidden || reducedMotion) {
+        rafRef.current = 0
+        return
+      }
+      drawFrame()
+      rafRef.current = requestAnimationFrame(tick)
+    }
+
+    const startLoop = () => {
+      if (reducedMotion) {
+        drawFrame()
+        return
+      }
+      if (!rafRef.current && isVisible && !document.hidden) {
+        rafRef.current = requestAnimationFrame(tick)
+      }
+    }
+
+    const stopLoop = () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current)
+        rafRef.current = 0
+      }
     }
 
     const handleMouseMove = (e: MouseEvent) => {
+      if (!isVisible) return
       const rect = canvas.getBoundingClientRect()
       mouseRef.current = {
         x: e.clientX - rect.left,
@@ -169,26 +193,51 @@ export default function ParticleField({ color = 'emerald', className = '' }: Par
       mouseRef.current = { x: -9999, y: -9999 }
     }
 
+    const handleResize = () => {
+      const nextWidth = canvas.parentElement?.clientWidth || window.innerWidth
+      const nextHeight = canvas.parentElement?.clientHeight || window.innerHeight
+      if (nextWidth === width && Math.abs(nextHeight - height) <= 80) return
+      width = canvas.width = nextWidth
+      height = canvas.height = nextHeight
+      initParticles()
+      if (reducedMotion) drawFrame()
+    }
+
+    const handleVisibility = () => {
+      if (document.hidden) stopLoop()
+      else startLoop()
+    }
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisible = Boolean(entry?.isIntersecting)
+              if (isVisible) startLoop()
+              else stopLoop()
+            },
+            { threshold: 0.01 },
+          )
+        : null
+
+    observer?.observe(canvas)
     initParticles()
-    rafRef.current = requestAnimationFrame(animate)
+    startLoop()
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true })
     window.addEventListener('mouseleave', handleMouseLeave)
-
-    const handleResize = () => {
-      width = canvas.width = canvas.parentElement?.clientWidth || window.innerWidth
-      height = canvas.height = canvas.parentElement?.clientHeight || window.innerHeight
-      initParticles()
-    }
-    window.addEventListener('resize', handleResize)
+    window.addEventListener('resize', handleResize, { passive: true })
+    document.addEventListener('visibilitychange', handleVisibility)
 
     return () => {
-      cancelAnimationFrame(rafRef.current)
+      stopLoop()
+      observer?.disconnect()
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('mouseleave', handleMouseLeave)
       window.removeEventListener('resize', handleResize)
+      document.removeEventListener('visibilitychange', handleVisibility)
     }
-  }, [rgbBase])
+  }, [])
 
   return (
     <canvas

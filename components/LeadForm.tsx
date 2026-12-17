@@ -7,8 +7,6 @@ import {
   Mail,
   User,
   Building2,
-  Clock,
-  DollarSign,
   Check,
   Palette,
   Megaphone,
@@ -17,15 +15,6 @@ import {
   Zap,
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
-
-const budgetRanges = [
-  '$1,000 – $5,000',
-  '$5,000 – $10,000',
-  '$10,000 – $15,000',
-  '$15,000+',
-]
-
-const timelines = ['1–3 Months', '3–6 Months', '6–12 Months', 'Ongoing Retainer']
 
 const serviceOptions = [
   { id: 'brand-design', label: 'Brand Design & Visual Identity', icon: Palette },
@@ -49,8 +38,6 @@ export default function LeadForm() {
     name: '',
     email: '',
     company: '',
-    budget: '$1,000 – $5,000',
-    timeline: '1–3 Months',
     message: '',
   })
   const [errors, setErrors] = useState<Partial<Record<string, string>>>({})
@@ -100,8 +87,6 @@ export default function LeadForm() {
           email: sanitize(form.email, 100),
           company: sanitize(form.company),
           services: readableServices.join(', '),
-          budget: form.budget,
-          timeline: form.timeline,
           message: sanitize(form.message, 1000),
         }),
       })
@@ -305,41 +290,7 @@ export default function LeadForm() {
               {errors.services && <p className="text-red-400 text-xs mt-2">{errors.services}</p>}
             </div>
 
-            {/* Row 4: Budget + Timeline */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                  Budget Range
-                </label>
-                <div className="relative">
-                  <DollarSign size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none z-10" />
-                  <select
-                    value={form.budget}
-                    onChange={e => setField('budget', e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-brand-offwhite dark:bg-brand-obsidian border border-slate-200 dark:border-white/10 focus:border-brand-light dark:focus:border-brand-dark outline-none transition-colors text-sm appearance-none"
-                  >
-                    {budgetRanges.map(b => <option key={b}>{b}</option>)}
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                  Timeline
-                </label>
-                <div className="relative">
-                  <Clock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none z-10" />
-                  <select
-                    value={form.timeline}
-                    onChange={e => setField('timeline', e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-brand-offwhite dark:bg-brand-obsidian border border-slate-200 dark:border-white/10 focus:border-brand-light dark:focus:border-brand-dark outline-none transition-colors text-sm appearance-none"
-                  >
-                    {timelines.map(t => <option key={t}>{t}</option>)}
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            {/* Row 5: Message */}
+            {/* Row 4: Message */}
             <div>
               <textarea
                 placeholder="Tell us more about your project (optional)"

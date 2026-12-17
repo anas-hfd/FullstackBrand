@@ -62,21 +62,26 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/studio',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/studio/:path*',
+        destination: '/',
+        permanent: true,
+      },
+      {
         source: '/agency',
-        destination: '/studio',
+        destination: '/',
         permanent: true,
       },
       {
         source: '/agency/:path*',
-        destination: '/studio/:path*',
+        destination: '/',
         permanent: true,
       },
     ]
-  },
-  images: {
-    remotePatterns: [
-      { protocol: 'https', hostname: 'z-cdn-media.chatglm.cn' },
-    ],
   },
 }
 

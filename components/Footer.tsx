@@ -2,7 +2,6 @@
 import { motion } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { useState, useEffect } from 'react'
 import { Instagram, ArrowUpRight, Mail, MapPin, Phone, MessageCircle, Linkedin } from 'lucide-react'
@@ -56,24 +55,22 @@ const socials = [
 ]
 
 export default function Footer() {
-  const { theme } = useTheme()
-  const pathname = usePathname()
-  const isStudio = pathname?.startsWith('/studio') || pathname?.startsWith('/agency')
+  const { resolvedTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
 
   const footerLinks = {
-    [isStudio ? 'Studio Services' : 'Services']: [
-      { label: 'Brand Design & Identity', href: '/studio#services' },
-      { label: 'Marketing & Strategy', href: '/studio#services' },
-      { label: 'Web & SaaS Platforms', href: '/studio#services' },
-      { label: 'AI Agent Systems', href: '/studio#ai' },
+    'Agency Services': [
+      { label: 'Brand Design & Identity', href: '/#services' },
+      { label: 'Marketing & Strategy', href: '/#services' },
+      { label: 'Web & SaaS Platforms', href: '/#services' },
+      { label: 'AI Agent Systems', href: '/#ai' },
     ],
-    Ecosystem: [
-      { label: 'AI Research Lab (Root)', href: '/' },
-      { label: 'FullstackBrand Studio', href: '/studio' },
-      { label: 'How We Work', href: '/studio#process' },
-      { label: 'Start a Project', href: '/studio#contact' },
+    Agency: [
+      { label: 'Home', href: '/' },
+      { label: 'Solutions', href: '/#solutions' },
+      { label: 'How We Work', href: '/#process' },
+      { label: 'Start a Project', href: '/#contact' },
     ],
     Legal: [
       { label: 'Privacy Policy', href: '/privacy' },
@@ -94,10 +91,10 @@ export default function Footer() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <Link href={isStudio ? '/studio' : '/'} className="inline-block mb-6">
+              <Link href="/" className="inline-block mb-6">
                 {mounted ? (
                   <Image
-                    src={theme === 'dark' ? '/logos/Asset 27-8.png' : '/logos/Asset 26-8.png'}
+                    src={resolvedTheme === 'dark' ? '/logos/Asset 27-8.png' : '/logos/Asset 26-8.png'}
                     alt="FullstackBrand"
                     width={200}
                     height={80}
@@ -136,19 +133,11 @@ export default function Footer() {
                     href={href}
                     target={href.startsWith('http') ? '_blank' : undefined}
                     rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    className={`flex items-start gap-3 text-sm text-slate-500 dark:text-slate-400 transition-colors duration-200 group ${
-                      isStudio
-                        ? 'hover:text-brand-light dark:hover:text-brand-dark'
-                        : 'hover:text-violet-600 dark:hover:text-violet-400'
-                    }`}
+                    className="flex items-start gap-3 text-sm text-slate-500 dark:text-slate-400 transition-colors duration-200 group hover:text-brand-light dark:hover:text-brand-dark"
                   >
                     <Icon
                       size={14}
-                      className={`flex-shrink-0 mt-0.5 transition-colors ${
-                        isStudio
-                          ? 'text-brand-light dark:text-brand-dark'
-                          : 'text-violet-600 dark:text-violet-400'
-                      }`}
+                      className="flex-shrink-0 mt-0.5 transition-colors text-brand-light dark:text-brand-dark"
                     />
                     <span className="whitespace-pre-line leading-snug">{text}</span>
                   </a>
@@ -174,11 +163,7 @@ export default function Footer() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className={`group flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 transition-colors duration-200 ${
-                        isStudio
-                          ? 'hover:text-brand-light dark:hover:text-brand-dark'
-                          : 'hover:text-violet-600 dark:hover:text-violet-400'
-                      }`}
+                      className="group flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 transition-colors duration-200 hover:text-brand-light dark:hover:text-brand-dark"
                     >
                       {link.label}
                       <ArrowUpRight
@@ -205,7 +190,7 @@ export default function Footer() {
           >
             {mounted ? (
               <Image
-                src={theme === 'dark' ? '/logos/Logomark-White.png' : '/logos/Logomark-Black.png'}
+                src={resolvedTheme === 'dark' ? '/logos/Logomark-White.png' : '/logos/Logomark-Black.png'}
                 alt="FullstackBrand Reserved Rights"
                 width={28}
                 height={28}
@@ -234,11 +219,7 @@ export default function Footer() {
                 aria-label={label}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`w-9 h-9 rounded-full glass flex items-center justify-center text-slate-500 dark:text-slate-400 transition-all duration-200 hover:scale-110 ${
-                  isStudio
-                    ? 'hover:text-brand-light dark:hover:text-brand-dark hover:border-brand-light/50'
-                    : 'hover:text-violet-600 dark:hover:text-violet-400 hover:border-violet-500/50'
-                }`}
+                className="w-9 h-9 rounded-full glass flex items-center justify-center text-slate-500 dark:text-slate-400 transition-all duration-200 hover:scale-110 hover:text-brand-light dark:hover:text-brand-dark hover:border-brand-light/50"
               >
                 <Icon size={15} />
               </a>

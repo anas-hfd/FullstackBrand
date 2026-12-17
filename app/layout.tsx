@@ -15,23 +15,23 @@ const SITE_NAME = 'FullstackBrand'
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'FullstackBrand | Applied AI Engineering · AI Lab & Commercial Studio',
+    default: 'FullstackBrand | Creative Brand & AI Automation Agency',
     template: '%s | FullstackBrand',
   },
   description:
-    'FullstackBrand is an applied AI engineering company with an integrated research and commercialization model. The AI Lab develops proprietary AI infrastructure — deterministic multi-agent systems, sovereign pipelines, generative toolsets. The Studio deploys them commercially through SaaS engineering, enterprise integration, and brand engineering.',
+    'FullstackBrand is a creative brand and AI automation agency building complete digital ecosystems — bold visual identities, high-performance web & SaaS platforms, digital marketing, and custom AI integration.',
   keywords: [
-    'brand design studio',
+    'brand design agency',
     'visual identity design',
-    'brand systems studio',
+    'brand systems agency',
     'AI automation systems',
-    'web engineering studio',
+    'web engineering agency',
     'digital growth systems',
     'full branding ecosystem',
     'brand strategy',
     'AI agents integration',
     'FullstackBrand',
-    'UI/UX design studio',
+    'UI/UX design agency',
     'growth systems',
   ],
   authors: [{ name: 'FullstackBrand', url: SITE_URL }],
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     apple: '/logos/Logomark.png?v=2',
   },
   openGraph: {
-    title: 'Fullstack Brand | Creative Brand Experience · AI Technology Studio',
+    title: 'FullstackBrand | Creative Brand Experience · AI Technology Agency',
     description:
       'Your brand deserves more than a logo. FullstackBrand builds complete brand ecosystems — bold visual identities, AI automation, stunning web experiences & results-driven digital systems.',
     url: SITE_URL,
@@ -63,14 +63,14 @@ export const metadata: Metadata = {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'FullstackBrand — Creative Brand & AI Technology Studio',
+        alt: 'FullstackBrand — Creative Brand & AI Technology Agency',
         type: 'image/png',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Fullstack Brand | Creative Brand Experience · AI Technology Studio',
+    title: 'FullstackBrand | Creative Brand Experience · AI Technology Agency',
     description:
       'Bold branding. Intelligent automation. High-performance web. Growth systems. FullstackBrand is your full branding ecosystem partner.',
     images: ['/og-image.png'],
@@ -94,7 +94,7 @@ const jsonLd = {
         height: 200,
       },
       description:
-        'FullstackBrand is an applied AI engineering company with an integrated research and commercialization model. The AI Lab (R\u0026D, proprietary IP, generative systems) and the Studio (commercial deployment, SaaS engineering, brand engineering) operate as two coordinated functions of the same company.',
+        'FullstackBrand is a creative brand, web engineering, and AI automation agency delivering visual identity systems, full-stack SaaS platforms, digital marketing, and custom AI integration.',
       foundingDate: '2026',
       contactPoint: [
         {
@@ -132,7 +132,7 @@ const jsonLd = {
       '@id': `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_NAME,
-      description: 'Fullstack Brand | Creative Brand Experience · AI Technology Studio — bold visual identities, AI automation, high-performance web & results-driven systems. One partner. Infinite impact.',
+      description: 'FullstackBrand | Creative Brand Experience · AI Technology Agency — bold visual identities, AI automation, high-performance web & results-driven systems. One partner. Infinite impact.',
       publisher: { '@id': `${SITE_URL}/#organization` },
       potentialAction: {
         '@type': 'SearchAction',
@@ -147,7 +147,7 @@ const jsonLd = {
       url: SITE_URL,
       image: `${SITE_URL}/og-image.png`,
       description:
-        'Creative technology studio offering web engineering, UI/UX design, AI automation, branding, and digital growth systems.',
+        'Creative technology agency offering web engineering, UI/UX design, AI automation, branding, and digital growth systems.',
       areaServed: 'Worldwide',
       priceRange: '$1,000 - $15,000+',
       hasOfferCatalog: {

@@ -4,7 +4,7 @@ import { FileText, ArrowLeft, CheckCircle2, Shield, Scale, HelpCircle, Building2
 
 export const metadata = {
   title: 'Terms of Service | FullstackBrand',
-  description: 'Review the legal terms, service agreements, intellectual property rights, and SLA standards governing FullstackBrand services across our Studio and AI Lab.',
+  description: 'Review the legal terms, service agreements, intellectual property rights, and commercial standards governing FullstackBrand agency services.',
 }
 
 export default function TermsOfServicePage() {
@@ -12,20 +12,13 @@ export default function TermsOfServicePage() {
 
   return (
     <div className="max-w-4xl mx-auto px-6 pt-28 pb-12">
-      {/* Back navigation buttons */}
+      {/* Back navigation button */}
       <div className="flex items-center gap-4 mb-8">
-        <Link
-          href="/studio"
-          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors"
-        >
-          <ArrowLeft size={14} /> Back to Studio
-        </Link>
-        <span className="text-zinc-300 dark:text-zinc-700">·</span>
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors"
         >
-          AI Lab Home
+          <ArrowLeft size={14} /> Back to Agency
         </Link>
       </div>
 
@@ -38,7 +31,7 @@ export default function TermsOfServicePage() {
           Terms of Service
         </h1>
         <p className="text-zinc-600 dark:text-zinc-400 text-sm md:text-base leading-relaxed">
-          These Terms of Service govern the engagement between FullstackBrand (&quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) and users or client entities (&quot;Client&quot;, &quot;User&quot;, &quot;you&quot;). By accessing our website, subscribing to AI Lab research updates, commissioning studio services, or deploying our software, you agree to these terms.
+          These Terms of Service govern the engagement between FullstackBrand (&quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) and users or client entities (&quot;Client&quot;, &quot;User&quot;, &quot;you&quot;). By accessing our website, commissioning agency services, or deploying our software, you agree to these terms.
         </p>
         <div className="mt-6 text-xs font-mono text-zinc-400 dark:text-zinc-500">
           Effective Date: {effectiveDate} · Document Ref: FSB-TOS-2026-V3
@@ -52,14 +45,14 @@ export default function TermsOfServicePage() {
         <section className="glass p-8 rounded-3xl space-y-4 border border-zinc-200/80 dark:border-white/10">
           <div className="flex items-center gap-3 mb-2">
             <CheckCircle2 className="w-5 h-5 text-zinc-900 dark:text-white flex-shrink-0" />
-            <h2 className="text-xl font-bold text-zinc-900 dark:text-white">1. Scope of Ecosystem Services</h2>
+            <h2 className="text-xl font-bold text-zinc-900 dark:text-white">1. Scope of Agency Services</h2>
           </div>
           <p>
-            FullstackBrand operates as a unified dual entity comprising creative engineering and applied intelligence:
+            FullstackBrand operates as a full-spectrum creative and AI technology agency:
           </p>
           <ul className="list-disc pl-6 space-y-2 text-zinc-600 dark:text-zinc-400 text-sm">
-            <li><strong className="text-zinc-900 dark:text-white">AI Research Lab:</strong> Exploration of frontier AI architectures, deterministic agent routing, synthetic asset generation (GlyphForge), open-source tooling, and technical publications.</li>
-            <li><strong className="text-zinc-900 dark:text-white">Creative &amp; Digital Studio:</strong> Brand visual identity systems, bespoke web and SaaS platform engineering, workflow automation, and digital strategy.</li>
+            <li><strong className="text-zinc-900 dark:text-white">Brand &amp; Digital Design:</strong> Visual identity systems, brand guidelines, UI/UX design, and product interfaces.</li>
+            <li><strong className="text-zinc-900 dark:text-white">Web, SaaS &amp; AI Engineering:</strong> Bespoke web and SaaS platform engineering, digital marketing systems, workflow automation, and custom AI integration.</li>
           </ul>
         </section>
 
@@ -74,7 +67,7 @@ export default function TermsOfServicePage() {
           </p>
           <ul className="list-disc pl-6 space-y-2 text-zinc-600 dark:text-zinc-400 text-sm">
             <li><strong className="text-zinc-900 dark:text-white">Custom Client Deliverables:</strong> Upon final settlement of agreed project fees, all custom source code, brand graphics, UI assets, and bespoke schemas built exclusively for the Client transfer 100% to the Client.</li>
-            <li><strong className="text-zinc-900 dark:text-white">AI Lab Research &amp; Tooling:</strong> Open-source repositories, foundational research frameworks, and shared platform primitives remain licensed under their declared open-source or commercial licenses.</li>
+            <li><strong className="text-zinc-900 dark:text-white">Pre-Existing &amp; Open-Source Tooling:</strong> Open-source libraries and shared engineering primitives remain licensed under their declared open-source or commercial licenses.</li>
           </ul>
         </section>
 
@@ -85,7 +78,7 @@ export default function TermsOfServicePage() {
             <h2 className="text-xl font-bold text-zinc-900 dark:text-white">3. Commercial Terms &amp; Engagements</h2>
           </div>
           <p>
-            Studio engagements are governed by custom Statements of Work (SOW):
+            Agency engagements are governed by custom Statements of Work (SOW):
           </p>
           <ul className="list-disc pl-6 space-y-2 text-zinc-600 dark:text-zinc-400 text-sm">
             <li>Fixed-price milestone agreements are executed in phased sprints (e.g. deposit / intermediate milestone / final release).</li>

@@ -1,45 +1,67 @@
 'use client'
 import { motion } from 'framer-motion'
-import { ArrowRight, Code2, Bot, Layers, ShieldCheck, Globe2, Cpu } from 'lucide-react'
+import {
+  ArrowRight,
+  Users,
+  CalendarClock,
+  FileCheck2,
+  Lock,
+  Milestone,
+  Repeat,
+  Compass,
+} from 'lucide-react'
 
-// What the Studio actually offers — capability statements, not fabricated outcome metrics
-const capabilities = [
+const partnershipPillars = [
   {
-    icon: Code2,
-    label: 'SaaS Engineering',
-    desc: 'Full-stack product development using Next.js, TypeScript, and modern cloud infrastructure. From prototype to deployed product.',
+    icon: Users,
+    title: 'One Coordinated Team',
+    desc: 'Brand designers, full-stack engineers, growth strategists, and AI builders working in one shared sprint — no fragmented freelancers or handoff friction.',
+    accent: '#10B981',
+  },
+  {
+    icon: CalendarClock,
+    title: 'Two-Week Sprints & Demos',
+    desc: 'Structured execution with weekly live demos, clear milestone tracking, and 24-hour team communication so you always see real progress.',
     accent: '#3B82F6',
   },
   {
-    icon: Bot,
-    label: 'AI Integration',
-    desc: 'Integration of language models, retrieval-augmented generation, and agent workflows into client products and internal tooling.',
-    accent: '#8B5CF6',
-  },
-  {
-    icon: Layers,
-    label: 'Brand & Digital Systems',
-    desc: 'Visual identity, design systems, and conversion-oriented web platforms. Consistent presentation across touchpoints.',
+    icon: FileCheck2,
+    title: '100% Ownership & Zero Lock-In',
+    desc: 'Every custom repository, Figma design system, brand file, and AI workflow built for you transfers completely to your ownership upon final settlement.',
     accent: '#EC4899',
   },
   {
-    icon: Cpu,
-    label: 'Applied AI Infrastructure',
-    desc: 'Deployment of routing, orchestration, and inference systems developed in the AI Lab — into real customer environments.',
-    accent: '#10B981',
+    icon: Lock,
+    title: 'Private Data & AI Sovereignty',
+    desc: 'Your proprietary data and codebases are never used to train public models, with isolated tenant contexts and optional on-premise deployment.',
+    accent: '#F59E0B',
   },
 ]
 
-const trustIndicators = [
-  { icon: ShieldCheck, label: 'Security-conscious architecture by design' },
-  { icon: Globe2,     label: 'Remote-first delivery, accepting global clients' },
-  { icon: Code2,      label: 'Full code ownership transferred on delivery' },
-  { icon: Cpu,        label: 'AI Lab R&D applied to every commercial engagement' },
+const engagementModels = [
+  {
+    icon: Milestone,
+    tag: 'Scoped Delivery',
+    title: 'Fixed-Price Milestones',
+    desc: 'Ideal for brand identity launches, websites, MVPs, and defined AI integrations — billed in transparent sprint phases with a clear Statement of Work.',
+  },
+  {
+    icon: Repeat,
+    tag: 'Continuous Partnership',
+    title: 'Monthly Retainers',
+    desc: 'Built for ongoing product engineering, SEO & paid growth campaigns, and continuous AI agent monitoring and maintenance.',
+  },
+  {
+    icon: Compass,
+    tag: 'End-to-End',
+    title: 'Full Ecosystem Rollout',
+    desc: 'Coordinated multi-disciplinary delivery uniting brand identity, web platform, marketing launch, and AI automation under one roadmap.',
+  },
 ]
 
 export default function ValueSection() {
   return (
-    <section className="relative py-28 overflow-hidden">
+    <section id="why-us" className="relative py-28 overflow-hidden scroll-mt-24">
       <div className="relative max-w-7xl mx-auto px-6">
         {/* Section header */}
         <motion.div
@@ -47,25 +69,27 @@ export default function ValueSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-20"
+          className="text-center mb-16"
         >
           <span className="text-xs uppercase tracking-[0.2em] text-brand-light dark:text-brand-dark font-semibold mb-3 block">
-            Studio Capabilities
+            Why FullstackBrand
           </span>
           <h2 className="text-4xl md:text-5xl font-black tracking-tight mb-4">
-            What the{' '}
-            <span className="text-brand-light dark:text-brand-dark glow-text">Studio Delivers</span>
+            Built for{' '}
+            <span className="text-brand-light dark:text-brand-dark glow-text">
+              Clarity &amp; Ownership
+            </span>
           </h2>
           <p className="text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
-            The Studio is the commercial deployment arm of FullstackBrand — taking AI Lab engineering capabilities and applying them to client products, platforms, and implementations.
+            How we partner with founders and teams — transparent sprint execution, flexible engagement models, and complete ownership of everything we build.
           </p>
         </motion.div>
 
-        {/* Capability cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
-          {capabilities.map(({ icon: Icon, label, desc, accent }, i) => (
+        {/* 4 Partnership pillars */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+          {partnershipPillars.map(({ icon: Icon, title, desc, accent }, i) => (
             <motion.div
-              key={label}
+              key={title}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -75,10 +99,11 @@ export default function ValueSection() {
                 boxShadow: `0 0 0 1px ${accent}18`,
               }}
             >
-              {/* Hover tint */}
               <div
                 className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-400 rounded-3xl"
-                style={{ background: `radial-gradient(circle at 30% 30%, ${accent}12 0%, transparent 70%)` }}
+                style={{
+                  background: `radial-gradient(circle at 30% 30%, ${accent}12 0%, transparent 70%)`,
+                }}
               />
 
               <div
@@ -88,36 +113,49 @@ export default function ValueSection() {
                 <Icon className="w-5 h-5" style={{ color: accent }} />
               </div>
 
-              <div className="text-sm font-bold text-slate-900 dark:text-white mb-2 relative">{label}</div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed relative">{desc}</p>
+              <div className="text-sm font-bold text-slate-900 dark:text-white mb-2 relative">
+                {title}
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed relative">
+                {desc}
+              </p>
             </motion.div>
           ))}
         </div>
 
-        {/* Trust indicators — honest, architecture-level */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="glass rounded-2xl px-8 py-5 flex flex-wrap gap-5 justify-between items-center"
-        >
-          {trustIndicators.map(({ icon: Icon, label }) => (
-            <div key={label} className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-brand-light/10 dark:bg-brand-dark/15 flex items-center justify-center flex-shrink-0">
-                <Icon className="w-4 h-4 text-brand-light dark:text-brand-dark" />
+        {/* 3 Engagement models */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {engagementModels.map(({ icon: Icon, tag, title, desc }, i) => (
+            <motion.div
+              key={title}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.2 + i * 0.08 }}
+              className="glass rounded-2xl p-6 border border-slate-200/60 dark:border-white/10"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-brand-light dark:text-brand-dark">
+                  {tag}
+                </span>
+                <Icon size={16} className="text-brand-light dark:text-brand-dark" />
               </div>
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{label}</span>
-            </div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1.5">
+                {title}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                {desc}
+              </p>
+            </motion.div>
           ))}
-        </motion.div>
+        </div>
 
         {/* CTA */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.4 }}
+          transition={{ duration: 0.6, delay: 0.35 }}
           className="text-center mt-12"
         >
           <motion.a
@@ -127,7 +165,7 @@ export default function ValueSection() {
             transition={{ type: 'spring', stiffness: 400, damping: 20 }}
             className="inline-flex items-center gap-2 bg-brand-light dark:bg-brand-dark text-white px-8 py-4 rounded-full font-bold text-sm shadow-lg shadow-brand-light/20 dark:shadow-brand-dark/20 group"
           >
-            Discuss a Pilot or Project
+            Start a Conversation
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
           </motion.a>
         </motion.div>

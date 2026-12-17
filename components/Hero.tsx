@@ -1,7 +1,7 @@
 // FullstackBrand
 'use client'
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion'
-import { ArrowRight, FlaskConical, ChevronDown } from 'lucide-react'
+import { ArrowRight, Sparkles, ChevronDown } from 'lucide-react'
 import ParticleField from './ParticleField'
 import { useRef, useEffect } from 'react'
 
@@ -9,7 +9,7 @@ import { useRef, useEffect } from 'react'
 const indicators = [
   { metric: '4–6 Wks', label: 'Typical MVP Timeline' },
   { metric: '100%', label: 'Code Ownership' },
-  { metric: 'R&D → Deploy', label: 'AI Lab to Studio Pipeline' },
+  { metric: 'End-to-End', label: 'Design to AI Deployment' },
   { metric: 'On-Premise', label: 'Sovereign Mode Available' },
 ]
 
@@ -81,7 +81,7 @@ export default function Hero() {
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="mt-8 mb-8 inline-flex items-center gap-2 px-5 py-2 rounded-full glass text-sm font-medium"
         >
-          <FlaskConical size={14} className="text-brand-light dark:text-brand-dark" />
+          <Sparkles size={14} className="text-brand-light dark:text-brand-dark" />
           Crafting Web Art that makes your business Grow.
           <span className="w-1.5 h-1.5 rounded-full bg-brand-light dark:bg-brand-dark animate-pulse" />
         </motion.div>
@@ -140,7 +140,7 @@ export default function Hero() {
             transition={{ type: 'spring', stiffness: 400, damping: 20 }}
             className="flex items-center justify-center gap-2 glass px-8 py-4 rounded-full font-bold text-base hover:bg-slate-100 dark:hover:bg-white/10 transition-colors duration-300"
           >
-            Explore Studio Services
+            Explore Agency Services
           </motion.a>
         </motion.div>
 

@@ -1,7 +1,7 @@
 // FullstackBrand
 'use client'
 import { motion } from 'framer-motion'
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, type MutableRefObject } from 'react'
 import {
   Code2, Bot, PenTool, Megaphone,
   Globe, LayoutDashboard, Smartphone, Package,
@@ -70,9 +70,9 @@ const pillars = [
     number: '04',
     icon: Bot,
     title: 'AI Integration & Automation',
-    tagline: 'AI Lab R&D applied commercially',
+    tagline: 'Applied AI built for production',
     description:
-      'We deploy AI capabilities developed in the FullstackBrand Lab — language model integration, multi-agent pipelines, RAG retrieval systems, and workflow automation — into client products and operations.',
+      'We engineer and deploy practical AI capabilities — language model integration, multi-agent pipelines, RAG retrieval systems, and workflow automation — directly into client products and operations.',
     accent: '#8B5CF6',
     gradient: 'from-purple-500/20 via-purple-500/8 to-transparent',
     borderColor: 'rgba(139,92,246,0.5)',
@@ -109,7 +109,7 @@ function PillarCard({
   const isShrunk = hoveredId !== null && hoveredId !== pillar.id
 
   const setRefs = (node: HTMLDivElement | null) => {
-    ;(localRef as any).current = node
+    ;(localRef as MutableRefObject<HTMLDivElement | null>).current = node
     if (cardRef) cardRef(node)
   }
 
@@ -303,7 +303,7 @@ export default function Services() {
         className="text-center mb-16"
       >
         <span className="text-xs uppercase tracking-[0.2em] text-brand-light dark:text-brand-dark font-semibold mb-3 block">
-          Studio Services
+          Agency Services
         </span>
         <h2
           className="text-5xl md:text-7xl font-black mb-4 tracking-tight text-slate-900 dark:text-white"
@@ -321,7 +321,7 @@ export default function Services() {
           &amp; Growth
         </h2>
         <p className="text-slate-500 dark:text-slate-400 max-w-lg mx-auto">
-          Four practice areas. One coordinated delivery team. The Studio applies AI Lab engineering capabilities to client products and commercial deployments.
+          Four practice areas. One coordinated delivery team. Our agency combines brand craft, full-stack engineering, growth strategy, and applied AI for commercial deployments.
         </p>
       </motion.div>
 

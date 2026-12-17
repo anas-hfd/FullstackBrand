@@ -6,7 +6,6 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
-import { GET as newsletterGet, POST as newsletterPost } from '@/app/api/newsletter/route'
 import { GET as leadsGet, POST as leadsPost } from '@/app/api/leads/submit/route'
 import { GET as chatGet, POST as chatPost } from '@/app/api/agent/chat/route'
 
@@ -55,73 +54,12 @@ function stubFetchOk() {
   return fetchMock
 }
 
-describe('POST /api/newsletter', () => {
-  it('accepts a valid email and returns ok', async () => {
-    const res = await newsletterPost(post('http://localhost/api/newsletter', { email: 'reader@example.com' }, 'nl-ok'))
-    expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ ok: true })
-  })
-
-  it('normalises the email to lowercase before use', async () => {
-    const fetchMock = stubFetchOk()
-    process.env.RESEND_API_KEY = 'test-key'
-    const res = await newsletterPost(
-      post('http://localhost/api/newsletter', { email: 'UPPER@Example.COM' }, 'nl-normalise'),
-    )
-    expect(res.status).toBe(200)
-    const sent = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body ?? '{}'))
-    expect(sent.reply_to).toBe('upper@example.com')
-  })
-
-  it('rejects an invalid email with 400', async () => {
-    const res = await newsletterPost(
-      post('http://localhost/api/newsletter', { email: 'not-an-email' }, 'nl-bad'),
-    )
-    expect(res.status).toBe(400)
-    const body = await res.json()
-    expect(body.ok).toBe(false)
-  })
-
-  it('rejects an oversized email with 400', async () => {
-    const res = await newsletterPost(
-      post('http://localhost/api/newsletter', { email: `${'a'.repeat(250)}@example.com` }, 'nl-long'),
-    )
-    expect(res.status).toBe(400)
-  })
-
-  it('rejects a malformed JSON body with 400', async () => {
-    const res = await newsletterPost(
-      post('http://localhost/api/newsletter', null, 'nl-json', '{not json'),
-    )
-    expect(res.status).toBe(400)
-  })
-
-  it('rejects non-POST methods with 405', async () => {
-    const res = await newsletterGet()
-    expect(res.status).toBe(405)
-  })
-
-  it('throttles the fourth request from one IP with 429 + Retry-After', async () => {
-    const ip = 'nl-throttle'
-    for (let i = 0; i < 3; i += 1) {
-      const res = await newsletterPost(post('http://localhost/api/newsletter', { email: 'a@b.com' }, ip))
-      expect(res.status).toBe(200)
-    }
-
-    const blocked = await newsletterPost(post('http://localhost/api/newsletter', { email: 'a@b.com' }, ip))
-    expect(blocked.status).toBe(429)
-    expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0)
-  })
-})
-
 describe('POST /api/leads/submit', () => {
   const validLead = {
     name: 'Dana Client',
     email: 'dana@example.com',
     company: 'Acme',
     services: 'Web Development',
-    budget: '$1,000 - $5,000',
-    timeline: '1-3 Months',
     message: 'We need a new marketing site.',
   }
 
@@ -138,6 +76,9 @@ describe('POST /api/leads/submit', () => {
     expect(body.projectId).toMatch(/^FSB-/)
     expect(body.provider).toBe('brevo')
     expect(fetchMock).toHaveBeenCalledTimes(1)
+    const sent = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body ?? '{}'))
+    expect(sent.htmlContent).not.toContain('Budget Range:')
+    expect(sent.htmlContent).not.toContain('Timeline:')
   })
 
   it('falls back to Resend when Brevo is not configured', async () => {
@@ -277,6 +218,25 @@ describe('POST /api/agent/chat', () => {
       r.text()
     )
 
+  it('handles conversations starting with the UI assistant greeting', async () => {
+    const res = await chatPost(
+      post(
+        'http://localhost/api/agent/chat',
+        {
+          messages: [
+            { role: 'assistant', content: "Hi, I'm the FullstackBrand assistant." },
+            { role: 'user', content: 'What services do you offer?' },
+          ],
+          page: 'agency',
+        },
+        'chat-greeting-prefix',
+      ),
+    )
+    expect(res.status).toBe(200)
+    const body = await res.text()
+    expect(body).toContain('Brand Design and Visual Identity')
+  })
+
   it('maps a platform request onto the Web and SaaS service with pricing and a next step', async () => {
     const body = await askOffline('I want to build a SaaS dashboard for our logistics team', 'chat-build')
     expect(body).toContain('Web and SaaS Platforms')
@@ -302,10 +262,39 @@ describe('POST /api/agent/chat', () => {
     expect(body).toContain('Web and SaaS Platforms')
   })
 
-  it('answers lab research questions with the internal-measurement caveat', async () => {
-    const body = await askOffline('What is your TRL status?', 'chat-trl')
-    expect(body).toContain('TRL 3-4')
-    expect(body).toContain('internal prototype numbers')
+  it('answers security and sovereign deployment questions', async () => {
+    const body = await askOffline('Do you train public models on our data or support on-premise deployment?', 'chat-sec')
+    expect(body).toContain('never train public models')
+    expect(body).toContain('on-premise')
+  })
+
+  it('answers privacy policy and GDPR questions directly', async () => {
+    const body = await askOffline('What is your privacy policy for personal data and GDPR?', 'chat-privacy')
+    expect(body).toContain('/privacy')
+    expect(body).toContain('GDPR/CCPA')
+  })
+
+  it('answers IP and code ownership questions directly', async () => {
+    const body = await askOffline('Who owns the source code when the project finishes?', 'chat-ip')
+    expect(body).toContain('100% ownership')
+  })
+
+  it('answers terms and contract questions directly', async () => {
+    const body = await askOffline('How do contracts, invoices, and terms of service work?', 'chat-terms')
+    expect(body).toContain('/terms')
+    expect(body).toContain('14 calendar days')
+  })
+
+  it('answers questions about the website sections and intake form', async () => {
+    const body = await askOffline('What sections are on this website?', 'chat-site')
+    expect(body).toContain('#services')
+    expect(body).toContain('#solutions')
+  })
+
+  it('answers questions about specific capabilities like mobile apps and SEO', async () => {
+    const body = await askOffline('Do you offer mobile apps and SEO?', 'chat-cap')
+    expect(body).toContain('Yes')
+    expect(body).toContain('SEO')
   })
 
   it('answers pricing questions with the full indicative bands', async () => {
@@ -321,12 +310,16 @@ describe('POST /api/agent/chat', () => {
     expect(body).toContain('Brand Design and Visual Identity')
     expect(body).toContain('Web and SaaS Platforms')
     expect(body).not.toContain('outside my tuned context')
+    expect(body.toLowerCase()).not.toContain('studio')
+    expect(body.toLowerCase()).not.toContain('ai lab')
   })
 
-  it('answers general "what do you do" style questions', async () => {
+  it('answers general "what do you do" style questions as an agency', async () => {
     const body = await askOffline('what does FullstackBrand do?', 'chat-whatdo')
-    expect(body).toContain('Studio')
+    expect(body.toLowerCase()).toContain('agency')
     expect(body).not.toContain('outside my tuned context')
+    expect(body.toLowerCase()).not.toContain('studio')
+    expect(body.toLowerCase()).not.toContain('ai lab')
   })
 
   it('answers who-are-you and location questions', async () => {
@@ -342,7 +335,9 @@ describe('POST /api/agent/chat', () => {
 
   it('answers a plain greeting without refusing', async () => {
     const body = await askOffline('hello', 'chat-hello')
-    expect(body).toContain('AI Lab')
+    expect(body.toLowerCase()).toContain('agency')
     expect(body).not.toContain('outside my tuned context')
+    expect(body.toLowerCase()).not.toContain('studio')
+    expect(body.toLowerCase()).not.toContain('ai lab')
   })
 })

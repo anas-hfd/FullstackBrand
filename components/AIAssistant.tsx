@@ -13,19 +13,25 @@ interface Message {
 /* Conversation survives in-session navigation; each page keeps its own thread */
 const MAX_STORED_MESSAGES = 40
 
-type PageKind = 'lab' | 'studio' | 'privacy' | 'terms' | 'other'
+type PageKind = 'agency' | 'privacy' | 'terms' | 'other'
 
 /*
  * Each page opens with its own short greeting. Depth is deliberately withheld
  * here — specifics are delivered once the visitor actually asks for them.
  */
 const GREETINGS: Record<PageKind, string> = {
-  lab: "Hi, I'm the FullstackBrand assistant. You're in the AI Lab — ask me about our research and I'll go as deep as you want.",
-  studio: "Hi, I'm the FullstackBrand assistant. You're on the Studio side — tell me what you're building and I'll help you scope it.",
+  agency: "Hi, I'm the FullstackBrand assistant. Ask me anything about our agency, services, process, policies, or what you're looking to build.",
   privacy: "Hi, I'm the FullstackBrand assistant. Ask me anything about how we handle privacy and data.",
   terms: "Hi, I'm the FullstackBrand assistant. Ask me anything about our terms, IP and commercial engagements.",
-  other: "Hi, I'm the FullstackBrand assistant. Ask me about the AI Lab's research or the Studio's services.",
+  other: "Hi, I'm the FullstackBrand assistant. Ask me about our agency services or tell me what you're building.",
 }
+
+const QUICK_PROMPTS = [
+  'What services do you offer?',
+  'How much does a project cost?',
+  'How does your process work?',
+  'Who owns the code & IP?',
+]
 
 const greetingFor = (kind: PageKind): Message => ({ role: 'assistant', content: GREETINGS[kind] })
 const storageKeyFor = (kind: PageKind) => `fsb-ai-chat-v1:${kind}`
@@ -140,19 +146,16 @@ function RichText({ text }: { text: string }) {
 
 export default function AIAssistant() {
   const pathname = usePathname()
-  const isStudio = pathname?.startsWith('/studio') || pathname?.startsWith('/agency')
 
   /* Drives the per-page greeting, thread storage key and backend page context */
   const pageContext: PageKind =
     pathname === '/'
-      ? 'lab'
-      : isStudio
-        ? 'studio'
-        : pathname?.startsWith('/privacy')
-          ? 'privacy'
-          : pathname?.startsWith('/terms')
-            ? 'terms'
-            : 'other'
+      ? 'agency'
+      : pathname?.startsWith('/privacy')
+        ? 'privacy'
+        : pathname?.startsWith('/terms')
+          ? 'terms'
+          : 'other'
   const [isOpen, setIsOpen] = useState(false)
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState<Message[]>(() => [greetingFor(pageContext)])
@@ -309,7 +312,7 @@ export default function AIAssistant() {
         const res = await fetch('/api/agent/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ messages: newMessages, page: pageContext }),
+          body: JSON.stringify({ messages: newMessages.slice(-30), page: pageContext }),
           signal: controller.signal,
         })
 
@@ -454,15 +457,12 @@ export default function AIAssistant() {
     inputRef.current?.focus()
   }, [stopStreaming, pageContext])
 
-  const accentBorder = isStudio ? 'border-brand-light/30' : 'border-violet-500/30'
-  const accentBg = isStudio ? 'bg-brand-light dark:bg-brand-dark' : 'bg-violet-600'
-  const accentFocus = isStudio ? 'focus:border-brand-light dark:focus:border-brand-dark' : 'focus:border-violet-500'
-  const accentIconBg = isStudio
-    ? 'bg-brand-light/15 text-brand-light dark:text-brand-dark'
-    : 'bg-violet-500/15 text-violet-600 dark:text-violet-400'
-  const launcherColors = isStudio
-    ? 'bg-brand-light dark:bg-brand-dark shadow-[0_0_20px_rgba(0,204,96,0.45)] hover:shadow-[0_0_28px_rgba(0,204,96,0.65)]'
-    : 'bg-violet-600 shadow-[0_0_20px_rgba(139,92,246,0.45)] hover:shadow-[0_0_28px_rgba(139,92,246,0.65)]'
+  const accentBorder = 'border-brand-light/30'
+  const accentBg = 'bg-brand-light dark:bg-brand-dark'
+  const accentFocus = 'focus:border-brand-light dark:focus:border-brand-dark'
+  const accentIconBg = 'bg-brand-light/15 text-brand-light dark:text-brand-dark'
+  const launcherColors =
+    'bg-brand-light dark:bg-brand-dark shadow-[0_0_20px_rgba(0,204,96,0.45)] hover:shadow-[0_0_28px_rgba(0,204,96,0.65)]'
 
   const lastUserIndex = (() => {
     for (let i = messages.length - 1; i >= 0; i -= 1) {
@@ -526,7 +526,7 @@ export default function AIAssistant() {
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
                   <span className="text-xs text-slate-600 dark:text-slate-400">
-                    {isStreaming || isThinking ? 'Responding…' : 'Online · Powered by Gemini'}
+                    {isStreaming || isThinking ? 'Responding…' : 'Online'}
                   </span>
                 </div>
               </div>
@@ -606,6 +606,22 @@ export default function AIAssistant() {
                 </motion.div>
               ))}
 
+              {/* Quick starter questions on a fresh conversation */}
+              {messages.length === 1 && !isThinking && !isStreaming && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {QUICK_PROMPTS.map(prompt => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => handleSend(prompt)}
+                      className="text-xs px-2.5 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.07] hover:bg-brand-light/15 dark:hover:bg-brand-dark/20 text-slate-700 dark:text-slate-200 border border-black/5 dark:border-white/10 hover:border-brand-light/40 dark:hover:border-brand-dark/40 transition-colors text-left"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {/* Thinking animation */}
               <AnimatePresence>
                 {isThinking && (
@@ -641,7 +657,7 @@ export default function AIAssistant() {
                     handleSend()
                   }
                 }}
-                placeholder="Ask about our services or AI research."
+                placeholder="Ask about our company, services, or project..."
                 disabled={isThinking}
                 aria-label="Type your message"
                 maxLength={500}
